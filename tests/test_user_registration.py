@@ -1,0 +1,66 @@
+
+import allure
+import pytest
+import requests
+
+from conftest import REGISTER_URL
+
+
+@allure.feature("Регистрация пользователя")
+@allure.title("Успешная регистрация уникального пользователя")
+def test_register_unique_user(registered_user):
+
+    response_data = registered_user["response"]
+    user_data = registered_user["data"]
+
+    assert response_data["success"] is True
+    assert response_data["user"]["email"] == user_data["email"]
+    assert response_data["user"]["name"] == user_data["name"]
+    assert response_data["accessToken"]
+    assert response_data["refreshToken"]
+
+
+@allure.feature("Регистрация пользователя")
+@allure.title("Повторная регистрация существующего пользователя")
+def test_register_existing_user(registered_user):
+
+    response = requests.post(
+        REGISTER_URL,
+        json=registered_user["data"],
+        timeout=10
+    )
+
+    assert response.status_code == 403
+
+    response_data = response.json()
+
+    assert response_data["success"] is False
+    assert response_data["message"] == "User already exists"
+
+
+@allure.feature("Регистрация пользователя")
+@allure.title("Регистрация без обязательного поля: {missing_field}")
+@pytest.mark.parametrize(
+    "missing_field",
+    ["email", "password", "name"]
+)
+def test_register_without_required_field(user_data, missing_field):
+
+    payload = user_data.copy()
+    payload.pop(missing_field)
+
+    response = requests.post(
+        REGISTER_URL,
+        json=payload,
+        timeout=10
+    )
+
+    assert response.status_code == 403
+
+    response_data = response.json()
+
+    assert response_data["success"] is False
+    assert (
+        response_data["message"]
+        == "Email, password and name are required fields"
+    )
