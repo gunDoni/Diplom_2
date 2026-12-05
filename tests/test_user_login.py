@@ -8,6 +8,10 @@ from constants import LOGIN_URL
 @allure.feature("Авторизация пользователя")
 @allure.title("Успешный вход под существующим пользователем")
 def test_login_existing_user(registered_user):
+    assert registered_user["status_code"] == 200, (
+        f"Не удалось зарегистрировать пользователя: "
+        f"{registered_user['response_text']}"
+    )
 
     user_data = registered_user["data"]
 
@@ -34,6 +38,10 @@ def test_login_existing_user(registered_user):
 @allure.feature("Авторизация пользователя")
 @allure.title("Вход с неверным email")
 def test_login_with_incorrect_email(registered_user):
+    assert registered_user["status_code"] == 200, (
+        f"Не удалось зарегистрировать пользователя: "
+        f"{registered_user['response_text']}"
+    )
 
     user_data = registered_user["data"].copy()
     user_data["email"] = f"wrong_{user_data['email']}"
@@ -58,7 +66,10 @@ def test_login_with_incorrect_email(registered_user):
 @allure.feature("Авторизация пользователя")
 @allure.title("Вход с неверным паролем")
 def test_login_with_incorrect_password(registered_user):
-
+    assert registered_user["status_code"] == 200, (
+        f"Не удалось зарегистрировать пользователя: "
+        f"{registered_user['response_text']}"
+    )
     user_data = registered_user["data"].copy()
     user_data["password"] = "WrongPassword123!"
 

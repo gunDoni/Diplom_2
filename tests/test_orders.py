@@ -19,6 +19,10 @@ class TestOrders:
     @allure.feature("Создание заказа")
     @allure.title("Создание заказа с авторизацией")
     def test_create_order_with_authorization(self, registered_user):
+        assert registered_user["status_code"] == 200, (
+            f"Не удалось зарегистрировать пользователя: "
+            f"{registered_user['response_text']}"
+        )
 
         response = create_order_with_authorization(
             ORDERS_URL,
@@ -52,6 +56,10 @@ class TestOrders:
     @allure.feature("Создание заказа")
     @allure.title("Создание заказа с ингредиентами")
     def test_create_order_with_ingredients(self, registered_user):
+        assert registered_user["status_code"] == 200, (
+            f"Не удалось зарегистрировать пользователя: "
+            f"{registered_user['response_text']}"
+        )
 
         response = create_order_with_ingredients(
             ORDERS_URL,
@@ -69,6 +77,10 @@ class TestOrders:
     @allure.feature("Создание заказа")
     @allure.title("Создание заказа без ингредиентов")
     def test_create_order_without_ingredients(self, registered_user):
+        assert registered_user["status_code"] == 200, (
+            f"Не удалось зарегистрировать пользователя: "
+            f"{registered_user['response_text']}"
+        )
 
         response = create_order_without_ingredients(
             ORDERS_URL,
@@ -85,7 +97,10 @@ class TestOrders:
     @allure.feature("Создание заказа")
     @allure.title("Создание заказа с неверным хешем ингредиента")
     def test_create_order_with_invalid_ingredient_hash(self, registered_user):
-
+        assert registered_user["status_code"] == 200, (
+            f"Не удалось зарегистрировать пользователя: "
+            f"{registered_user['response_text']}"
+        )
         response = create_order_with_invalid_ingredient_hash(
             ORDERS_URL,
             INVALID_INGREDIENT_IDS,

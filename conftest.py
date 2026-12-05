@@ -17,22 +17,20 @@ def registered_user():
         timeout=10
     )
 
-    assert response.status_code == 200, (
-        f"Не удалось зарегистрировать пользователя: {response.text}"
-    )
-
     response_data = response.json()
-    access_token = response_data["accessToken"]
+    access_token = response_data.get("accessToken")
 
     yield {
         "data": user_data,
         "response": response_data,
+        "status_code": response.status_code,
+        "response_text": response.text,
         "access_token": access_token
     }
 
-    requests.delete(
-        USER_URL,
-        headers={"Authorization": access_token},
-        timeout=10
-    )
-    
+    if access_token:
+        requests.delete(
+            USER_URL,
+            headers={"Authorization": access_token},
+            timeout=10
+        )
