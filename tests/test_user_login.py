@@ -1,6 +1,5 @@
 
 import allure
-import pytest
 import requests
 
 from conftest import LOGIN_URL
@@ -33,19 +32,35 @@ def test_login_existing_user(registered_user):
 
 
 @allure.feature("Авторизация пользователя")
-@allure.title("Вход с неверным {field}")
-@pytest.mark.parametrize(
-    "field",
-    ["email", "password"]
-)
-def test_login_with_incorrect_credentials(registered_user, field):
+@allure.title("Вход с неверным email")
+def test_login_with_incorrect_email(registered_user):
 
     user_data = registered_user["data"].copy()
+    user_data["email"] = f"wrong_{user_data['email']}"
 
-    if field == "email":
-        user_data["email"] = f"wrong_{user_data['email']}"
-    else:
-        user_data["password"] = "WrongPassword123!"
+    response = requests.post(
+        LOGIN_URL,
+        json={
+            "email": user_data["email"],
+            "password": user_data["password"]
+        },
+        timeout=10
+    )
+
+    assert response.status_code == 401
+
+    response_data = response.json()
+
+    assert response_data["success"] is False
+    assert response_data["message"] == "email or password are incorrect"
+
+
+@allure.feature("Авторизация пользователя")
+@allure.title("Вход с неверным паролем")
+def test_login_with_incorrect_password(registered_user):
+
+    user_data = registered_user["data"].copy()
+    user_data["password"] = "WrongPassword123!"
 
     response = requests.post(
         LOGIN_URL,
