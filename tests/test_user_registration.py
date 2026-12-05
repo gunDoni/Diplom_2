@@ -1,23 +1,38 @@
-
 import allure
 import pytest
 import requests
 
-from conftest import REGISTER_URL
+from conftest import REGISTER_URL, USER_URL
 
 
 @allure.feature("Регистрация пользователя")
 @allure.title("Успешная регистрация уникального пользователя")
-def test_register_unique_user(registered_user):
+def test_register_unique_user(user_data):
 
-    response_data = registered_user["response"]
-    user_data = registered_user["data"]
+    response = requests.post(
+        REGISTER_URL,
+        json=user_data,
+        timeout=10
+    )
 
-    assert response_data["success"] is True
-    assert response_data["user"]["email"] == user_data["email"]
-    assert response_data["user"]["name"] == user_data["name"]
-    assert response_data["accessToken"]
-    assert response_data["refreshToken"]
+    assert response.status_code == 200
+
+    response_data = response.json()
+    access_token = response_data["accessToken"]
+
+    try:
+        assert response_data["success"] is True
+        assert response_data["user"]["email"] == user_data["email"]
+        assert response_data["user"]["name"] == user_data["name"]
+        assert response_data["accessToken"]
+        assert response_data["refreshToken"]
+
+    finally:
+        requests.delete(
+            USER_URL,
+            headers={"Authorization": access_token},
+            timeout=10
+        )
 
 
 @allure.feature("Регистрация пользователя")
