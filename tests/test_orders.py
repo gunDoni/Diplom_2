@@ -1,11 +1,16 @@
 import allure
-import pytest
-import requests
 
 from conftest import ORDERS_URL
 from helpers.order_data import (
     VALID_INGREDIENT_IDS,
     INVALID_INGREDIENT_IDS
+)
+from helpers.order_api import (
+    create_order_with_authorization,
+    create_order_without_authorization,
+    create_order_with_ingredients,
+    create_order_without_ingredients,
+    create_order_with_invalid_ingredient_hash
 )
 
 
@@ -15,13 +20,10 @@ class TestOrders:
     @allure.title("Создание заказа с авторизацией")
     def test_create_order_with_authorization(self, registered_user):
 
-        response = requests.post(
+        response = create_order_with_authorization(
             ORDERS_URL,
-            json={"ingredients": VALID_INGREDIENT_IDS[:2]},
-            headers={
-                "Authorization": registered_user["access_token"]
-            },
-            timeout=10
+            VALID_INGREDIENT_IDS[:2],
+            registered_user["access_token"]
         )
 
         assert response.status_code == 200
@@ -35,10 +37,9 @@ class TestOrders:
     @allure.title("Создание заказа без авторизации")
     def test_create_order_without_authorization(self):
 
-        response = requests.post(
+        response = create_order_without_authorization(
             ORDERS_URL,
-            json={"ingredients": VALID_INGREDIENT_IDS[:2]},
-            timeout=10
+            VALID_INGREDIENT_IDS[:2]
         )
 
         assert response.status_code == 200
@@ -52,13 +53,10 @@ class TestOrders:
     @allure.title("Создание заказа с ингредиентами")
     def test_create_order_with_ingredients(self, registered_user):
 
-        response = requests.post(
+        response = create_order_with_ingredients(
             ORDERS_URL,
-            json={"ingredients": VALID_INGREDIENT_IDS},
-            headers={
-                "Authorization": registered_user["access_token"]
-            },
-            timeout=10
+            VALID_INGREDIENT_IDS,
+            registered_user["access_token"]
         )
 
         assert response.status_code == 200
@@ -72,13 +70,9 @@ class TestOrders:
     @allure.title("Создание заказа без ингредиентов")
     def test_create_order_without_ingredients(self, registered_user):
 
-        response = requests.post(
+        response = create_order_without_ingredients(
             ORDERS_URL,
-            json={"ingredients": []},
-            headers={
-                "Authorization": registered_user["access_token"]
-            },
-            timeout=10
+            registered_user["access_token"]
         )
 
         assert response.status_code == 400
@@ -92,13 +86,10 @@ class TestOrders:
     @allure.title("Создание заказа с неверным хешем ингредиента")
     def test_create_order_with_invalid_ingredient_hash(self, registered_user):
 
-        response = requests.post(
+        response = create_order_with_invalid_ingredient_hash(
             ORDERS_URL,
-            json={"ingredients": INVALID_INGREDIENT_IDS},
-            headers={
-                "Authorization": registered_user["access_token"]
-            },
-            timeout=10
+            INVALID_INGREDIENT_IDS,
+            registered_user["access_token"]
         )
 
         assert response.status_code == 500
