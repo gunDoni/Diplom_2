@@ -2,7 +2,7 @@
 import allure
 import requests
 
-from conftest import LOGIN_URL
+from constants import LOGIN_URL
 
 
 @allure.feature("Авторизация пользователя")

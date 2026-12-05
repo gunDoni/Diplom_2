@@ -2,7 +2,7 @@ import allure
 import pytest
 import requests
 
-from conftest import REGISTER_URL, USER_URL
+from constants import REGISTER_URL, USER_URL
 
 
 @allure.feature("Регистрация пользователя")

@@ -1,6 +1,6 @@
 import allure
 
-from conftest import ORDERS_URL
+from constants import ORDERS_URL
 from helpers.order_data import (
     VALID_INGREDIENT_IDS,
     INVALID_INGREDIENT_IDS
