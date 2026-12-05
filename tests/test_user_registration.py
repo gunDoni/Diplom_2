@@ -3,11 +3,13 @@ import pytest
 import requests
 
 from constants import REGISTER_URL, USER_URL
+from helpers.user_data import generate_user_data
 
 
 @allure.feature("Регистрация пользователя")
 @allure.title("Успешная регистрация уникального пользователя")
-def test_register_unique_user(user_data):
+def test_register_unique_user():
+    user_data = generate_user_data()
 
     response = requests.post(
         REGISTER_URL,
@@ -59,8 +61,9 @@ def test_register_existing_user(registered_user):
     "missing_field",
     ["email", "password", "name"]
 )
-def test_register_without_required_field(user_data, missing_field):
+def test_register_without_required_field(missing_field):
 
+    user_data = generate_user_data()
     payload = user_data.copy()
     payload.pop(missing_field)
 

@@ -6,14 +6,10 @@ from helpers.user_data import generate_user_data
 
 
 @pytest.fixture
-def user_data():
-    """Подготавливает уникальные данные пользователя."""
-    return generate_user_data()
-
-
-@pytest.fixture
-def registered_user(user_data):
+def registered_user():
     """Создаёт пользователя и удаляет его после теста."""
+
+    user_data = generate_user_data()
 
     response = requests.post(
         REGISTER_URL,
