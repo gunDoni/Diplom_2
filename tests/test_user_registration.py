@@ -2,13 +2,13 @@ import allure
 import pytest
 import requests
 
-from constants import REGISTER_URL, USER_URL
+from constants import REGISTER_URL
 from helpers.user_data import generate_user_data
 
 
 @allure.feature("Регистрация пользователя")
 @allure.title("Успешная регистрация уникального пользователя")
-def test_register_unique_user():
+def test_register_unique_user(users_to_delete):
     user_data = generate_user_data()
 
     response = requests.post(
@@ -17,24 +17,17 @@ def test_register_unique_user():
         timeout=10
     )
 
-    assert response.status_code == 200
-
     response_data = response.json()
-    access_token = response_data["accessToken"]
+    access_token = response_data.get("accessToken")
 
-    try:
-        assert response_data["success"] is True
-        assert response_data["user"]["email"] == user_data["email"]
-        assert response_data["user"]["name"] == user_data["name"]
-        assert response_data["accessToken"]
-        assert response_data["refreshToken"]
+    users_to_delete.append(access_token)
 
-    finally:
-        requests.delete(
-            USER_URL,
-            headers={"Authorization": access_token},
-            timeout=10
-        )
+    assert response.status_code == 200
+    assert response_data["success"] is True
+    assert response_data["user"]["email"] == user_data["email"]
+    assert response_data["user"]["name"] == user_data["name"]
+    assert access_token
+    assert response_data["refreshToken"]
 
 
 @allure.feature("Регистрация пользователя")
@@ -44,6 +37,7 @@ def test_register_existing_user(registered_user):
         f"Не удалось зарегистрировать пользователя: "
         f"{registered_user['response_text']}"
     )
+
     response = requests.post(
         REGISTER_URL,
         json=registered_user["data"],
@@ -65,7 +59,6 @@ def test_register_existing_user(registered_user):
     ["email", "password", "name"]
 )
 def test_register_without_required_field(missing_field):
-
     user_data = generate_user_data()
     payload = user_data.copy()
     payload.pop(missing_field)
