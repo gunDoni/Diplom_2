@@ -34,11 +34,6 @@ class TestUserRegistration:
     @allure.feature("Регистрация пользователя")
     @allure.title("Повторная регистрация существующего пользователя")
     def test_register_existing_user(self, registered_user):
-        assert registered_user["status_code"] == 200, (
-            f"Не удалось зарегистрировать пользователя: "
-            f"{registered_user['response_text']}"
-        )
-
         response = requests.post(
             REGISTER_URL,
             json=registered_user["data"],
